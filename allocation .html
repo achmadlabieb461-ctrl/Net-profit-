@@ -1,0 +1,362 @@
+// ============================================
+// ALLOCATION MANAGEMENT
+// ============================================
+
+let allocationPieChart = null;
+
+const AllocationManager = {
+    ALLOCATION_KEY: 'umkm_allocation_history',
+    ALLOCATION_PREFERENCES_KEY: 'umkm_allocation_preferences',
+
+    // Get allocation preferences
+    getPreferences() {
+        const saved = localStorage.getItem(this.ALLOCATION_PREFERENCES_KEY);
+        return saved ? JSON.parse(saved) : {
+            savingsPercentage: 20,
+            salaryPercentage: 80
+        };
+    },
+
+    // Save allocation preferences
+    savePreferences(preferences) {
+        localStorage.setItem(this.ALLOCATION_PREFERENCES_KEY, JSON.stringify(preferences));
+    },
+
+    // Get allocation history
+    getHistory() {
+        const data = localStorage.getItem(this.ALLOCATION_KEY);
+        return data ? JSON.parse(data) : [];
+    },
+
+    // Save allocation record
+    saveRecord(record) {
+        const history = this.getHistory();
+        record.id = Date.now();
+        record.date = new Date().toLocaleString('id-ID', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        history.push(record);
+        localStorage.setItem(this.ALLOCATION_KEY, JSON.stringify(history));
+        return record;
+    }
+};
+
+// ============================================
+// ALLOCATION CALCULATIONS
+// ============================================
+
+const AllocationCalculator = {
+    // Calculate allocation
+    calculate(revenue, cogs, buffer, opCosts, savingsPercentage, salaryPercentage) {
+        // Working capital = COGS + Buffer
+        const workingCapital = cogs + (cogs * (buffer / 100));
+
+        // Available for distribution = Revenue - COGS - OpCosts - WorkingCapital
+        const availableProfit = revenue - cogs - (opCosts || 0);
+        
+        // Remaining for distribution (after working capital)
+        const profitForDistribution = Math.max(0, availableProfit - cogs); // Already removed COGS once
+        
+        // Actually, let me recalculate properly:
+        // Revenue - COGS - OpCosts = Profit
+        // From Profit: Working Capital (for tomorrow's buffer) + Savings + Salary
+        
+        const totalCost = cogs + (opCosts || 0);
+        const grossProfit = revenue - totalCost;
+        
+        // Working capital buffer for tomorrow
+        const workingCapitalBuffer = cogs * (buffer / 100);
+        
+        // Profit after working capital
+        const profitAfterWorkingCapital = Math.max(0, grossProfit - workingCapitalBuffer);
+        
+        // Distribute remaining profit
+        const businessSavings = profitAfterWorkingCapital * (savingsPercentage / 100);
+        const ownerSalary = profitAfterWorkingCapital * (salaryPercentage / 100);
+
+        return {
+            revenue,
+            cogs,
+            opCosts: opCosts || 0,
+            grossProfit,
+            workingCapital: cogs + workingCapitalBuffer,
+            businessSavings: Math.round(businessSavings),
+            ownerSalary: Math.round(ownerSalary),
+            savingsPercentage,
+            salaryPercentage,
+            workingCapitalPercentage: Math.round((workingCapital / revenue) * 100),
+            businessSavingsPercentage: Math.round((businessSavings / revenue) * 100),
+            ownerSalaryPercentage: Math.round((ownerSalary / revenue) * 100)
+        };
+    }
+};
+
+// ============================================
+// PAGE INITIALIZATION
+// ============================================
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('allocationRevenue')) {
+        initializeAllocationPage();
+    }
+});
+
+function initializeAllocationPage() {
+    const preferences = AllocationManager.getPreferences();
+    
+    // Set slider values
+    document.getElementById('savingsSlider').value = preferences.savingsPercentage;
+    document.getElementById('salarySlider').value = preferences.salaryPercentage;
+    updateSliderValues();
+    
+    // Event listeners
+    document.getElementById('allocationRevenue').addEventListener('input', handleAllocationInput);
+    document.getElementById('allocationCogs').addEventListener('input', handleAllocationInput);
+    document.getElementById('cogsBuffer').addEventListener('input', handleAllocationInput);
+    document.getElementById('allocationOpCosts').addEventListener('input', handleAllocationInput);
+    
+    document.getElementById('calculateAllocationBtn').addEventListener('click', calculateAllocation);
+    document.getElementById('resetAllocationBtn').addEventListener('click', resetAllocation);
+    document.getElementById('saveAllocationBtn').addEventListener('click', saveAllocation);
+    
+    document.getElementById('savingsSlider').addEventListener('input', updateAllocationWithSliders);
+    document.getElementById('salarySlider').addEventListener('input', updateAllocationWithSliders);
+}
+
+// ============================================
+// EVENT HANDLERS
+// ============================================
+
+function handleAllocationInput() {
+    // Real-time calculation (optional)
+    // Can be triggered on input or just on button click
+}
+
+function calculateAllocation() {
+    const revenue = parseInt(document.getElementById('allocationRevenue').value) || 0;
+    const cogs = parseInt(document.getElementById('allocationCogs').value) || 0;
+    const buffer = parseFloat(document.getElementById('cogsBuffer').value) || 20;
+    const opCosts = parseInt(document.getElementById('allocationOpCosts').value) || 0;
+    
+    if (revenue === 0 || cogs === 0) {
+        Utils.showToast('Mohon isi Revenue dan HPP', 'warning');
+        return;
+    }
+    
+    const preferences = AllocationManager.getPreferences();
+    const result = AllocationCalculator.calculate(
+        revenue, 
+        cogs, 
+        buffer, 
+        opCosts,
+        preferences.savingsPercentage,
+        preferences.salaryPercentage
+    );
+    
+    displayAllocationResults(result);
+    document.getElementById('allocationResults').style.display = 'block';
+    
+    // Scroll to results
+    setTimeout(() => {
+        document.getElementById('allocationResults').scrollIntoView({ behavior: 'smooth' });
+    }, 300);
+}
+
+function updateSliderValues() {
+    const savingsValue = document.getElementById('savingsSlider').value;
+    const salaryValue = document.getElementById('salarySlider').value;
+    
+    document.getElementById('savingsSliderValue').textContent = savingsValue;
+    document.getElementById('salarySliderValue').textContent = salaryValue;
+}
+
+function updateAllocationWithSliders() {
+    updateSliderValues();
+    calculateAllocation();
+}
+
+function resetAllocation() {
+    document.getElementById('allocationRevenue').value = '';
+    document.getElementById('allocationCogs').value = '';
+    document.getElementById('cogsBuffer').value = '20';
+    document.getElementById('allocationOpCosts').value = '';
+    document.getElementById('allocationResults').style.display = 'none';
+    
+    Utils.showToast('Form berhasil direset', 'success');
+}
+
+function saveAllocation() {
+    const revenue = parseInt(document.getElementById('allocationRevenue').value) || 0;
+    const cogs = parseInt(document.getElementById('allocationCogs').value) || 0;
+    const buffer = parseFloat(document.getElementById('cogsBuffer').value) || 20;
+    const opCosts = parseInt(document.getElementById('allocationOpCosts').value) || 0;
+    
+    if (revenue === 0 || cogs === 0) {
+        Utils.showToast('Mohon isi Revenue dan HPP terlebih dahulu', 'warning');
+        return;
+    }
+    
+    const savingsPercentage = parseInt(document.getElementById('savingsSlider').value);
+    const salaryPercentage = parseInt(document.getElementById('salarySlider').value);
+    
+    // Save preferences
+    AllocationManager.savePreferences({
+        savingsPercentage,
+        salaryPercentage
+    });
+    
+    // Calculate and save record
+    const result = AllocationCalculator.calculate(
+        revenue, 
+        cogs, 
+        buffer, 
+        opCosts,
+        savingsPercentage,
+        salaryPercentage
+    );
+    
+    AllocationManager.saveRecord({
+        ...result,
+        buffer
+    });
+    
+    Utils.showToast('Alokasi berhasil disimpan', 'success');
+    
+    // Reset after 1 second
+    setTimeout(() => {
+        resetAllocation();
+    }, 1500);
+}
+
+// ============================================
+// DISPLAY RESULTS
+// ============================================
+
+function displayAllocationResults(result) {
+    // Update cards
+    document.getElementById('workingCapitalAmount').textContent = Utils.formatCurrency(result.workingCapital);
+    document.getElementById('workingCapitalPct').textContent = result.workingCapitalPercentage + '%';
+    
+    document.getElementById('savingsAmount').textContent = Utils.formatCurrency(result.businessSavings);
+    document.getElementById('savingsPct').textContent = result.businessSavingsPercentage + '%';
+    
+    document.getElementById('ownerSalaryAmount').textContent = Utils.formatCurrency(result.ownerSalary);
+    document.getElementById('ownerSalaryPct').textContent = result.ownerSalaryPercentage + '%';
+    
+    // Update breakdown details
+    document.getElementById('detailRevenue').textContent = Utils.formatCurrency(result.revenue);
+    document.getElementById('detailCogs').textContent = Utils.formatCurrency(result.cogs);
+    document.getElementById('detailOpCosts').textContent = Utils.formatCurrency(result.opCosts);
+    document.getElementById('detailGrossProfit').textContent = Utils.formatCurrency(result.grossProfit);
+    document.getElementById('detailWorkingCapital').textContent = Utils.formatCurrency(result.workingCapital);
+    document.getElementById('detailSavings').textContent = Utils.formatCurrency(result.businessSavings);
+    document.getElementById('detailOwnerSalary').textContent = Utils.formatCurrency(result.ownerSalary);
+    
+    // Update progress bars
+    updateProgressBars(result);
+    
+    // Update pie chart
+    updateAllocationChart(result);
+}
+
+function updateProgressBars(result) {
+    const total = result.workingCapital + result.businessSavings + result.ownerSalary;
+    
+    const wcPercent = (result.workingCapital / total) * 100;
+    const savPercent = (result.businessSavings / total) * 100;
+    const salPercent = (result.ownerSalary / total) * 100;
+    
+    document.getElementById('workingCapitalBar').style.width = wcPercent + '%';
+    document.getElementById('savingsBar').style.width = savPercent + '%';
+    document.getElementById('salaryBar').style.width = salPercent + '%';
+}
+
+function updateAllocationChart(result) {
+    const ctx = document.getElementById('allocationPieChart');
+    if (!ctx) return;
+    
+    const isDarkMode = document.body.classList.contains('dark-mode');
+    const borderColor = isDarkMode ? '#000000' : '#fff';
+    
+    // Destroy existing chart if it exists
+    if (allocationPieChart) {
+        allocationPieChart.destroy();
+    }
+    
+    allocationPieChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Modal Kerja', 'Tabungan Bisnis', 'Gaji Pemilik'],
+            datasets: [{
+                data: [
+                    result.workingCapital,
+                    result.businessSavings,
+                    result.ownerSalary
+                ],
+                backgroundColor: [
+                    '#3b82f6',  // Blue for working capital
+                    '#10b981',  // Green for savings
+                    '#f59e0b'   // Amber for owner salary
+                ],
+                borderColor: borderColor,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: isDarkMode ? '#f1f5f9' : '#374151',
+                        font: { size: 12, weight: '600' },
+                        padding: 15
+                    }
+                },
+                tooltip: {
+                    backgroundColor: isDarkMode ? '#ffffff' : '#1f2937',
+                    padding: 12,
+                    borderColor: '#3b82f6',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    titleColor: isDarkMode ? '#000000' : '#ffffff',
+                    bodyColor: isDarkMode ? '#000000' : '#ffffff',
+                    callbacks: {
+                        label: function(context) {
+                            return 'Rp ' + Utils.formatCurrency(context.parsed) + 
+                                   ' (' + Math.round((context.parsed / (result.workingCapital + result.businessSavings + result.ownerSalary)) * 100) + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Dark mode support for allocation chart
+document.addEventListener('DOMContentLoaded', () => {
+    const darkModeBtn = document.getElementById('darkModeToggle');
+    if (darkModeBtn) {
+        darkModeBtn.addEventListener('click', () => {
+            setTimeout(() => {
+                if (allocationPieChart && document.getElementById('allocationResults').style.display !== 'none') {
+                    const isDarkMode = document.body.classList.contains('dark-mode');
+                    const borderColor = isDarkMode ? '#000000' : '#fff';
+                    
+                    allocationPieChart.options.plugins.legend.labels.color = isDarkMode ? '#f1f5f9' : '#374151';
+                    allocationPieChart.options.plugins.tooltip.backgroundColor = isDarkMode ? '#ffffff' : '#1f2937';
+                    allocationPieChart.options.plugins.tooltip.titleColor = isDarkMode ? '#000000' : '#ffffff';
+                    allocationPieChart.options.plugins.tooltip.bodyColor = isDarkMode ? '#000000' : '#ffffff';
+                    allocationPieChart.data.datasets[0].borderColor = borderColor;
+                    
+                    allocationPieChart.update();
+                }
+            }, 100);
+        });
+    }
+});

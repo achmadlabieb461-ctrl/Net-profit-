@@ -1,0 +1,54 @@
+{
+  "history": [
+    {
+      "id": 1704067200000,
+      "date": "01 Januari 2024, 08:30",
+      "revenue": 5000000,
+      "cogs": 2500000,
+      "operatingCosts": [500000, 300000, 200000],
+      "costLabels": ["Gaji Karyawan", "Sewa Toko", "Utilitas"],
+      "netProfit": 1500000,
+      "margin": 30
+    },
+    {
+      "id": 1704153600000,
+      "date": "02 Januari 2024, 10:15",
+      "revenue": 6000000,
+      "cogs": 2800000,
+      "operatingCosts": [500000, 300000, 200000],
+      "costLabels": ["Gaji Karyawan", "Sewa Toko", "Utilitas"],
+      "netProfit": 2200000,
+      "margin": 36.67
+    },
+    {
+      "id": 1704240000000,
+      "date": "03 Januari 2024, 14:45",
+      "revenue": 4500000,
+      "cogs": 2200000,
+      "operatingCosts": [500000, 300000, 150000],
+      "costLabels": ["Gaji Karyawan", "Sewa Toko", "Utilitas"],
+      "netProfit": 1350000,
+      "margin": 30
+    },
+    {
+      "id": 1704326400000,
+      "date": "04 Januari 2024, 09:20",
+      "revenue": 7000000,
+      "cogs": 3200000,
+      "operatingCosts": [500000, 300000, 250000],
+      "costLabels": ["Gaji Karyawan", "Sewa Toko", "Utilitas"],
+      "netProfit": 2750000,
+      "margin": 39.29
+    },
+    {
+      "id": 1704412800000,
+      "date": "05 Januari 2024, 11:30",
+      "revenue": 5500000,
+      "cogs": 2400000,
+      "operatingCosts": [500000, 300000, 200000],
+      "costLabels": ["Gaji Karyawan", "Sewa Toko", "Utilitas"],
+      "netProfit": 2100000,
+      "margin": 38.18
+    }
+  ]
+}

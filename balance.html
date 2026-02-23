@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistik Alokasi - Kalkulator UMKM</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <svg class="logo" viewBox="0 0 120 120" width="50" height="50">
+                    <defs>
+                        <filter id="neomorphic-shadow">
+                            <feGaussianBlur in="SourceGraphic" stdDeviation="3"/>
+                            <feOffset dx="4" dy="4" result="offsetblur"/>
+                            <feComponentTransfer>
+                                <feFuncA type="linear" slope="0.3"/>
+                            </feComponentTransfer>
+                            <feMerge>
+                                <feMergeNode/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                        <filter id="inner-shadow">
+                            <feGaussianBlur in="SourceGraphic" stdDeviation="2"/>
+                            <feOffset dx="-2" dy="-2" result="offsetblur"/>
+                            <feComponentTransfer>
+                                <feFuncA type="linear" slope="0.2"/>
+                            </feComponentTransfer>
+                            <feMerge>
+                                <feMergeNode in="offsetblur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#E3F2FD;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#BBDEFB;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <circle cx="60" cy="60" r="56" fill="#f0f7ff" filter="url(#neomorphic-shadow)"/>
+                    <circle cx="60" cy="60" r="54" fill="url(#logo-gradient)" filter="url(#inner-shadow)"/>
+                    <ellipse cx="60" cy="35" rx="40" ry="12" fill="white" opacity="0.4"/>
+                    <rect x="30" y="25" width="60" height="70" rx="6" fill="#DCE9F7" filter="url(#neomorphic-shadow)"/>
+                    <rect x="32" y="27" width="56" height="66" rx="5" fill="#E8F2FB"/>
+                    <rect x="36" y="32" width="48" height="16" rx="3" fill="#C5D9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="38" y="34" width="44" height="12" rx="2" fill="#EEF5FF"/>
+                    <text x="60" y="42" text-anchor="middle" font-size="7" font-weight="bold" fill="#3B82F6">1,234</text>
+                    <rect x="36" y="52" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="48" y="52" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="60" y="52" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="72" y="52" width="8" height="8" rx="1.5" fill="#3B82F6" filter="url(#neomorphic-shadow)"/>
+                    <rect x="36" y="63" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="48" y="63" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="60" y="63" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="72" y="63" width="8" height="8" rx="1.5" fill="#3B82F6" filter="url(#neomorphic-shadow)"/>
+                    <text x="45" y="80" text-anchor="middle" font-size="9" font-weight="bold" fill="#3B82F6">Rp</text>
+                    <circle cx="85" cy="35" r="10" fill="#10B981" filter="url(#neomorphic-shadow)"/>
+                    <text x="85" y="40" text-anchor="middle" font-size="12" font-weight="bold" fill="white">✓</text>
+                </svg>
+                <span>Profit Calc</span>
+            </div>
+            <div class="theme-toggle">
+                <button id="darkModeToggle" class="dark-mode-btn" title="Toggle Dark Mode">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="section-header">
+            <h1>📊 Statistik Alokasi</h1>
+            <p>Lihat breakdown otomatis dari setiap penjualan Anda</p>
+        </section>
+
+        <!-- Time Period Filter -->
+        <section class="profit-form" style="margin-bottom: 30px;">
+            <h2>⏰ Periode Waktu</h2>
+            <div class="period-selector">
+                <button class="period-btn active" onclick="changePeriod('daily')">📅 Harian</button>
+                <button class="period-btn" onclick="changePeriod('weekly')">📆 Mingguan</button>
+                <button class="period-btn" onclick="changePeriod('monthly')">📅 Bulanan</button>
+                <button class="period-btn" onclick="changePeriod('yearly')">📊 Tahunan</button>
+            </div>
+        </section>
+
+        <!-- Summary Statistics -->
+        <section class="stat-cards-container">
+            <div class="stat-card revenue-card">
+                <div class="stat-icon">💵</div>
+                <div class="stat-label">Total Revenue</div>
+                <div class="stat-value">
+                    <span class="currency-symbol">Rp</span>
+                    <span id="totalRevenueValue">0</span>
+                </div>
+                <div class="stat-subtitle">Pendapatan kotor</div>
+            </div>
+
+            <div class="stat-card profit-card">
+                <div class="stat-icon">📈</div>
+                <div class="stat-label">Net Profit</div>
+                <div class="stat-value">
+                    <span class="currency-symbol">Rp</span>
+                    <span id="netProfitValue">0</span>
+                </div>
+                <div class="stat-subtitle">Keuntungan bersih</div>
+            </div>
+
+            <div class="stat-card count-card">
+                <div class="stat-icon">📝</div>
+                <div class="stat-label">Total Entri</div>
+                <div class="stat-value">
+                    <span id="totalEntriesValue">0</span>
+                </div>
+                <div class="stat-subtitle">Data penjualan</div>
+            </div>
+        </section>
+
+        <!-- Allocation Charts Section -->
+        <section class="profit-form">
+            <h2>💰 Alokasi Otomatis Revenue</h2>
+            <p style="color: var(--gray-500); margin-bottom: 30px;">Breakdown dari setiap penjualan yang Anda catat</p>
+            
+            <div class="allocation-charts-grid">
+                <!-- Chart 1: Revenue Allocation -->
+                <div class="allocation-chart-card">
+                    <h3>📊 Alokasi Revenue</h3>
+                    <div class="chart-container small-chart">
+                        <canvas id="revenueAllocationChart"></canvas>
+                    </div>
+                    <div class="chart-info">
+                        <div class="info-row">
+                            <span>📦 Modal Kerja (60%):</span>
+                            <strong>Rp <span id="wcTotal">0</span></strong>
+                        </div>
+                        <div class="info-row">
+                            <span>⚙️ Biaya Operasional (10%):</span>
+                            <strong>Rp <span id="opTotal">0</span></strong>
+                        </div>
+                        <div class="info-row">
+                            <span>📈 Net Profit (30%):</span>
+                            <strong class="profit">Rp <span id="npTotal">0</span></strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Net Profit Allocation -->
+                <div class="allocation-chart-card">
+                    <h3>📈 Alokasi Net Profit</h3>
+                    <div class="chart-container small-chart">
+                        <canvas id="profitAllocationChart"></canvas>
+                    </div>
+                    <div class="chart-info">
+                        <div class="info-row">
+                            <span>💼 Salary (50%):</span>
+                            <strong>Rp <span id="salaryTotal">0</span></strong>
+                        </div>
+                        <div class="info-row">
+                            <span>🏦 Business Savings (30%):</span>
+                            <strong>Rp <span id="savingsTotal">0</span></strong>
+                        </div>
+                        <div class="info-row">
+                            <span>🔒 Reserve Fund (20%):</span>
+                            <strong>Rp <span id="reserveTotal">0</span></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Entries -->
+        <section class="profit-form" style="margin-bottom: 40px;">
+            <h2>📝 Data Terakhir</h2>
+            <div id="recentEntriesContainer" class="recent-entries-list">
+                <p style="text-align: center; color: var(--gray-500); padding: 40px 20px;">
+                    Belum ada data penjualan. Mulai dengan menambahkan data di halaman Kalkulator.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Footer Navigation -->
+    <footer class="footer">
+        <div class="footer-nav">
+            <a href="index.html" class="footer-link" title="Kalkulator">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                    <rect x="6" y="4" width="12" height="4"></rect>
+                    <line x1="6" y1="10" x2="18" y2="10"></line>
+                    <line x1="6" y1="14" x2="18" y2="14"></line>
+                    <line x1="6" y1="18" x2="18" y2="18"></line>
+                </svg>
+                <span>Kalkulator</span>
+            </a>
+            <a href="balance.html" class="footer-link active" title="Statistik">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="2" x2="12" y2="22"></line>
+                    <path d="M17 5H9.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H17"></path>
+                    <path d="M7 12h10"></path>
+                </svg>
+                <span>Statistik</span>
+            </a>
+            <a href="charts.html" class="footer-link" title="Grafik">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="2" x2="12" y2="22"></line>
+                    <path d="M17 5H9.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H17"></path>
+                    <path d="M7 12h10"></path>
+                </svg>
+                <span>Grafik</span>
+            </a>
+            <a href="history.html" class="footer-link" title="Riwayat">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>Riwayat</span>
+            </a>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="balance.js"></script>
+</body>
+</html>

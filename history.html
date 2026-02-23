@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat - Kalkulator Laba UMKM</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <svg class="logo" viewBox="0 0 120 120" width="50" height="50">
+                    <!-- Enhanced Neumorphism Logo -->
+                    <defs>
+                        <filter id="neomorphic-shadow">
+                            <feGaussianBlur in="SourceGraphic" stdDeviation="3"/>
+                            <feOffset dx="4" dy="4" result="offsetblur"/>
+                            <feComponentTransfer>
+                                <feFuncA type="linear" slope="0.3"/>
+                            </feComponentTransfer>
+                            <feMerge>
+                                <feMergeNode/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                        <filter id="inner-shadow">
+                            <feGaussianBlur in="SourceGraphic" stdDeviation="2"/>
+                            <feOffset dx="-2" dy="-2" result="offsetblur"/>
+                            <feComponentTransfer>
+                                <feFuncA type="linear" slope="0.2"/>
+                            </feComponentTransfer>
+                            <feMerge>
+                                <feMergeNode in="offsetblur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#E3F2FD;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#BBDEFB;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    
+                    <!-- Outer Circle Shadow -->
+                    <circle cx="60" cy="60" r="56" fill="#f0f7ff" filter="url(#neomorphic-shadow)"/>
+                    
+                    <!-- Main Background Circle -->
+                    <circle cx="60" cy="60" r="54" fill="url(#logo-gradient)" filter="url(#inner-shadow)"/>
+                    
+                    <!-- Top Shine -->
+                    <ellipse cx="60" cy="35" rx="40" ry="12" fill="white" opacity="0.4"/>
+                    
+                    <!-- Calculator Frame -->
+                    <rect x="30" y="25" width="60" height="70" rx="6" fill="#DCE9F7" filter="url(#neomorphic-shadow)"/>
+                    <rect x="32" y="27" width="56" height="66" rx="5" fill="#E8F2FB"/>
+                    
+                    <!-- Display Screen -->
+                    <rect x="36" y="32" width="48" height="16" rx="3" fill="#C5D9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="38" y="34" width="44" height="12" rx="2" fill="#EEF5FF"/>
+                    
+                    <!-- Display Numbers -->
+                    <text x="60" y="42" text-anchor="middle" font-size="7" font-weight="bold" fill="#3B82F6">1,234</text>
+                    
+                    <!-- Button Grid -->
+                    <!-- Row 1 -->
+                    <rect x="36" y="52" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="48" y="52" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="60" y="52" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="72" y="52" width="8" height="8" rx="1.5" fill="#3B82F6" filter="url(#neomorphic-shadow)"/>
+                    
+                    <!-- Row 2 -->
+                    <rect x="36" y="63" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="48" y="63" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="60" y="63" width="8" height="8" rx="1.5" fill="#BBD9ED" filter="url(#neomorphic-shadow)"/>
+                    <rect x="72" y="63" width="8" height="8" rx="1.5" fill="#3B82F6" filter="url(#neomorphic-shadow)"/>
+                    
+                    <!-- Currency Symbol -->
+                    <text x="45" y="80" text-anchor="middle" font-size="9" font-weight="bold" fill="#3B82F6">Rp</text>
+                    
+                    <!-- Profit Badge -->
+                    <circle cx="85" cy="35" r="10" fill="#10B981" filter="url(#neomorphic-shadow)"/>
+                    <text x="85" y="40" text-anchor="middle" font-size="12" font-weight="bold" fill="white">✓</text>
+                </svg>
+                <span>Profit Calc</span>
+            </div>
+            <div class="theme-toggle">
+                <button id="darkModeToggle" class="dark-mode-btn" title="Toggle Dark Mode">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="history-section">
+            <div class="section-header">
+                <h1>Riwayat Perhitungan</h1>
+                <p>Lihat semua perhitungan laba Anda yang telah tersimpan</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>Belum ada riwayat</h3>
+                <p>Mulai hitung laba Anda untuk melihat riwayat di sini</p>
+                <a href="index.html" class="btn btn-primary">Kembali ke Kalkulator</a>
+            </div>
+
+            <!-- History List -->
+            <div id="historyContainer" class="history-container" style="display: none;">
+                <!-- Export Section -->
+                <div class="export-section">
+                    <button id="exportBtn" class="btn btn-primary">
+                        📥 Export ke Excel
+                    </button>
+                    <button id="clearHistoryBtn" class="btn btn-secondary">
+                        🗑️ Hapus Semua
+                    </button>
+                </div>
+
+                <!-- History Cards -->
+                <div id="historyList" class="history-list">
+                    <!-- Cards will be generated here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h3>Konfirmasi Hapus</h3>
+            <p>Apakah Anda yakin ingin menghapus semua riwayat?</p>
+            <div class="modal-actions">
+                <button id="cancelBtn" class="btn btn-secondary">Batal</button>
+                <button id="confirmDeleteBtn" class="btn btn-danger">Hapus Semua</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Footer Navigation -->
+    <footer class="footer">
+        <div class="footer-nav">
+            <a href="index.html" class="footer-link" title="Kalkulator">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                    <rect x="6" y="4" width="12" height="4"></rect>
+                    <line x1="6" y1="10" x2="18" y2="10"></line>
+                    <line x1="6" y1="14" x2="18" y2="14"></line>
+                    <line x1="6" y1="18" x2="18" y2="18"></line>
+                </svg>
+                <span>Kalkulator</span>
+            </a>
+            <a href="balance.html" class="footer-link" title="Saldo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="2" x2="12" y2="22"></line>
+                    <path d="M17 5H9.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H17"></path>
+                    <path d="M7 12h10"></path>
+                </svg>
+                <span>Statistik</span>
+            </a>
+            <a href="charts.html" class="footer-link" title="Grafik">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="2" x2="12" y2="22"></line>
+                    <path d="M17 5H9.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H17"></path>
+                    <path d="M7 12h10"></path>
+                </svg>
+                <span>Grafik</span>
+            </a>
+            <a href="history.html" class="footer-link active" title="Riwayat">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>Riwayat</span>
+            </a>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
